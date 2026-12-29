@@ -17,6 +17,11 @@ const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
 const rate = (list) => pct(count(list, "Interview") + count(list, "Offered"), list.length);
 
+const packages = (list) => list.map((a) => parseFloat(a.ctc)).filter((n) => n > 0);
+const average = (n) => (n.length ? +(n.reduce((x, y) => x + y, 0) / n.length).toFixed(2) : 0);
+const highest = (n) => (n.length ? Math.max(...n) : 0);
+const RANGES = [["0-10 LPA", 0, 10], ["10-20 LPA", 10, 20], ["20-30 LPA", 20, 30], ["30+ LPA", 30, Infinity]];
+
 function group(list, key) {
   const map = new Map();
   list.forEach((a) => {
@@ -61,6 +66,7 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
   const [search, setSearch] = useState("");
   const [company, setCompany] = useState("");
   const [role, setRole] = useState("");
+  const [ctc, setCtc] = useState("");
   const [dark, setDark] = useState(false);
   const [open, setOpen] = useState(true);
 
@@ -75,6 +81,9 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
   const statusData = STATUSES.map((s) => ({ name: s, value: count(data, s) }));
   const roles = group(data, "role").slice(0, 8);
   const companies = group(data, "company");
+  const pay = packages(data);
+  const prevPay = packages(prev);
+  const payData = RANGES.map(([name, min, max]) => ({ name, value: pay.filter((n) => n >= min && n < max).length }));
 
   const shown = data.filter((a) =>
     (filter === "All" || a.status === filter) &&
@@ -83,8 +92,8 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
   const submit = (e) => {
     e.preventDefault();
     if (!company.trim() || !role.trim()) return;
-    onAdd?.({ company: company.trim(), role: role.trim() });
-    setCompany(""); setRole(""); setYear(thisYear);
+    onAdd?.({ company: company.trim(), role: role.trim(), ctc: ctc.trim() });
+    setCompany(""); setRole(""); setCtc(""); setYear(thisYear);
   };
   const axis = { tick: { fontSize: 11, fill: "#8a8f98" }, tickLine: false };
   const tip = <Tooltip contentStyle={{ fontSize: 12, borderRadius: 8, color: "#111" }} />;
@@ -130,14 +139,15 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
             <form onSubmit={submit}>
               <input placeholder="Company" value={company} onChange={(e) => setCompany(e.target.value)} />
               <input placeholder="Role" value={role} onChange={(e) => setRole(e.target.value)} />
+              <input type="number" min="0" step="0.01" placeholder="Package in LPA (optional)" value={ctc} onChange={(e) => setCtc(e.target.value)} />
               <button className="primary">Add application</button>
             </form>
           </section>
 
           <div className="grid four">
             <Stat tone="blue" label="Total Applications" icon="📄" year={year} value={data.length} now={data.length} before={prev.length} />
-            <Stat tone="amber" label="Interview Rate" icon="%" unit="%" year={year} value={`${rate(data)}%`} now={rate(data)} before={rate(prev)} />
-            <Stat tone="green" label="Offers Received" icon="★" year={year} value={count(data, "Offered")} now={count(data, "Offered")} before={count(prev, "Offered")} />
+            <Stat tone="amber" label="Average CTC" icon="₹" unit=" LPA" year={year} value={pay.length ? `${average(pay)} LPA` : "—"} now={average(pay)} before={pay.length ? average(prevPay) : 0} />
+            <Stat tone="green" label="Highest CTC" icon="₹" unit=" LPA" year={year} value={pay.length ? `${highest(pay)} LPA` : "—"} now={highest(pay)} before={pay.length ? highest(prevPay) : 0} />
             <Stat tone="purple" label="Companies Applied" icon="🏢" year={year} value={companies.length} now={companies.length} before={group(prev, "company").length} />
           </div>
 
@@ -148,13 +158,11 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
                 {STATUSES.map((s) => <Bar key={s} dataKey={s} stackId="a" fill={COLORS[s]} />)}
               </BarChart>
             </Chart>
-            <Chart title="Status Distribution" sub="Applications at each stage">
-              <BarChart data={statusData} margin={{ left: -30 }}>
+            <Chart title="CTC Distribution" sub="Package ranges of your applications">
+              <BarChart data={payData} margin={{ left: -30 }}>
                 <XAxis dataKey="name" interval={0} {...axis} tick={{ fontSize: 9, fill: "#8a8f98" }} />
                 <YAxis allowDecimals={false} {...axis} />{tip}
-                <Bar dataKey="value" name="Applications" radius={[6, 6, 0, 0]}>
-                  {statusData.map((d) => <Cell key={d.name} fill={COLORS[d.name]} />)}
-                </Bar>
+                <Bar dataKey="value" name="Applications" fill="#6d4df6" radius={[6, 6, 0, 0]} />
               </BarChart>
             </Chart>
             <Chart title="Application Categories" sub="Share by current status">
@@ -193,7 +201,7 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
               return (
                 <div className="item" key={id}>
                   <i className="avatar">{(a.company || "?")[0].toUpperCase()}</i>
-                  <div><b>{a.company}</b><br /><small className="muted">{a.role}</small></div>
+                  <div><b>{a.company}</b><br /><small className="muted">{a.role}{parseFloat(a.ctc) > 0 && ` · ${parseFloat(a.ctc)} LPA`}</small></div>
                   <select className={`status ${a.status}`} value={a.status} onChange={(e) => onStatusChange?.(id, e.target.value)}>
                     {STATUSES.map((s) => <option key={s}>{s}</option>)}
                   </select>
