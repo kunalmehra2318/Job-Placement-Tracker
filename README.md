@@ -1,5 +1,9 @@
 # Job Placement Tracker
 
+**Live demo:** https://job-placement-tracker.vercel.app
+
+*The first request may take about a minute while the free server wakes up.*
+
 A web app for tracking job placements.
 
 ## Tech Stack
