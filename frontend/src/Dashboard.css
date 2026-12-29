@@ -55,3 +55,4 @@
 .app .delete{border:0;background:#fdecef;color:#c81e45}
 @media(max-width:1000px){.app .four{grid-template-columns:repeat(2,1fr)}.app .three,.app .two{grid-template-columns:1fr}}
 @media(max-width:600px){.app{flex-direction:column}.app aside{position:static;width:100%;height:auto}.app .item{flex-wrap:wrap}}
+.app .recharts-legend-item{display:inline-block!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 12px 0 0!important}
