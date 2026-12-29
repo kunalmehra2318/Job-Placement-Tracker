@@ -143,7 +143,7 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
           );
         })}
         <button className="logout" onClick={onLogout}><LogOut size={16} />Log out</button>
-        <p style={{ textAlign: "center", color: "#aeb6d0", fontSize: 11, margin: "10px 0 0" }}>Made by Kunal Mehra</p>
+        <p style={{ textAlign: "center", color: "#aeb6d0", fontSize: 16, fontWeight: 700, margin: "10px 0 0" }}>Made by Kunal Mehra</p>
       </aside>
 
       <main id="top">
