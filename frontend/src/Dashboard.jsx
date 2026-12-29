@@ -125,7 +125,7 @@ export default function Dashboard({ applications = [], onAdd, onStatusChange, on
 
         <div className="content">
           <div className="row">
-            <h1>Placement Statistics for {year}{year === thisYear && " (Ongoing)"}</h1>
+            <h1>My Job Application Dashboard · {year}</h1>
             <select value={year} onChange={(e) => setYear(+e.target.value)}>
               {years.map((y) => <option key={y}>{y}</option>)}
             </select>
