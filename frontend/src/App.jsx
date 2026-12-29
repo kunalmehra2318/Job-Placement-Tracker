@@ -8,6 +8,8 @@ export default function App() {
   const [isNew, setIsNew] = useState(false);
   const [items, setItems] = useState([]);
   const [error, setError] = useState('');
+  const [filter, setFilter] = useState('All');
+  const [query, setQuery] = useState('');
 
   async function request(path, method = 'GET', body) {
     setError('');
@@ -60,6 +62,8 @@ export default function App() {
     const data = await request('/applications', 'POST', Object.fromEntries(new FormData(formEl)));
     if (data) {
       formEl.reset();
+      setFilter('All');
+      setQuery('');
       load();
     }
   }
@@ -72,56 +76,88 @@ export default function App() {
     if (await request(`/applications/${id}`, 'DELETE')) load();
   }
 
+  const brand = (
+    <div className="brand"><span>💼</span><div><b>PlaceMate</b><small>Job Placement Tracker</small></div></div>
+  );
+
   if (!token) {
     return (
-      <div>
-        <h1>{isNew ? 'Register' : 'Login'}</h1>
-        <form onSubmit={handleAuth}>
-          {isNew && <input name="name" placeholder="Name" required />}
-          <input name="email" type="email" placeholder="Email" required />
-          <input name="password" type="password" placeholder="Password" minLength={6} required />
-          <button>{isNew ? 'Register' : 'Login'}</button>
-        </form>
-        <p>{error}</p>
-        <button onClick={() => setIsNew(!isNew)}>
-          {isNew ? 'I have an account' : 'Create an account'}
-        </button>
+      <div className="auth">
+        <section className="pitch">
+          {brand}
+          <h2>Every application, from applied to offered.</h2>
+          <p>Keep track of companies, roles and interview progress in one place.</p>
+        </section>
+        <section className="panel">
+          <h1>{isNew ? 'Create your account' : 'Welcome back'}</h1>
+          <form onSubmit={handleAuth}>
+            {isNew && <input name="name" placeholder="Name" required />}
+            <input name="email" type="email" placeholder="Email" required />
+            <input name="password" type="password" placeholder="Password" minLength={6} required />
+            <button>{isNew ? 'Register' : 'Log in'}</button>
+          </form>
+          <p className="error" role="alert">{error}</p>
+          <button className="link" onClick={() => setIsNew(!isNew)}>
+            {isNew ? 'I have an account' : 'Create an account'}
+          </button>
+        </section>
       </div>
     );
   }
 
-    return (
-    <div>
-      <h1>Job Placement Tracker</h1>
-      <div className="stats">
-        {STATUSES.map((s) => (
-          <div key={s} className={s}>
-            <b>{items.filter((a) => a.status === s).length}</b>
-            {s}
-          </div>
-        ))}
-      </div>
-      <form onSubmit={handleAdd}>
-        <input name="company" placeholder="Company" required />
-        <input name="role" placeholder="Role" required />
-        <button>Add</button>
-      </form>
-      <p>{error}</p>
-      <ul>
-        {items.map((a) => (
-          <li key={a._id}>
-            <span className="info">
-              <b>{a.company}</b>
-              <small>{a.role}</small>
-            </span>
-            <select className={a.status} value={a.status} onChange={(e) => changeStatus(a._id, e.target.value)}>
-              {STATUSES.map((s) => <option key={s}>{s}</option>)}
-            </select>
-            <button className="delete" onClick={() => remove(a._id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
-      <button onClick={logout}>Logout</button>
+  const count = (status) => items.filter((a) => a.status === status).length;
+  const shown = items.filter(
+    (a) => (filter === 'All' || a.status === filter) &&
+      `${a.company} ${a.role}`.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div className="shell">
+      <aside>
+        {brand}
+        <nav>
+          {['All', ...STATUSES].map((s) => (
+            <button key={s} className={filter === s ? 'on' : ''} onClick={() => setFilter(s)}>
+              {s === 'All' ? 'All applications' : s}
+              <span>{s === 'All' ? items.length : count(s)}</span>
+            </button>
+          ))}
+        </nav>
+        <button className="logout" onClick={logout}>Log out</button>
+      </aside>
+      <main>
+        <input className="search" aria-label="Search applications" placeholder="Search company or role" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <header className="hero">
+          <h1>Turn applications into <em>offers.</em></h1>
+          <p>Add each company you apply to and update its status as you move ahead.</p>
+          <form onSubmit={handleAdd}>
+            <input name="company" placeholder="Company" required />
+            <input name="role" placeholder="Role" required />
+            <button>Add application</button>
+          </form>
+        </header>
+        <p className="error" role="alert">{error}</p>
+        <div className="stats">
+          {STATUSES.map((s) => (
+            <div key={s} className={s}><b>{count(s)}</b>{s}</div>
+          ))}
+        </div>
+        <ul>
+          {shown.map((a) => (
+            <li key={a._id}>
+              <span className="avatar">{a.company[0].toUpperCase()}</span>
+              <span className="info"><b>{a.company}</b><small>{a.role}</small></span>
+              <select aria-label="Status" className={a.status} value={a.status} onChange={(e) => changeStatus(a._id, e.target.value)}>
+                {STATUSES.map((s) => <option key={s}>{s}</option>)}
+              </select>
+              <button className="delete" onClick={() => remove(a._id)}>Delete</button>
+            </li>
+          ))}
+        </ul>
+        {!shown.length && (
+          <div className="empty">{items.length ? 'No applications match.' : 'Add your first application above.'}</div>
+        )}
+      </main>
     </div>
   );
 }
