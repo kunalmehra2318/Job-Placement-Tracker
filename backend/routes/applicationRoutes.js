@@ -3,6 +3,7 @@ const auth = require('../middleware/auth');
 const c = require('../controllers/applicationController');
 
 router.use(auth);
+
 router.get('/', c.getAll);
 router.post('/', c.create);
 router.put('/:id', c.update);
