@@ -19,6 +19,8 @@ A full-stack web app for tracking job applications, from applied to offered.
 - Database: MongoDB Atlas
 
 ## Screenshots
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/034fc2aa-ef3b-4220-aa29-c61aaedeef10" />
+
 
 
 ## Run Locally
