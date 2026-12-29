@@ -1,0 +1,20 @@
+body { margin: 0; font-family: system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+#root > div { max-width: 720px; margin: 40px auto; padding: 0 16px; }
+h1 { text-align: center; }
+form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0; }
+input, select { padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+button { padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+p { text-align: center; color: #dc2626; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: 12px; background: white; padding: 16px; margin-bottom: 10px; border-radius: 12px; box-shadow: 0 1px 4px #0001; }
+.info { flex: 1; }
+.info small { display: block; color: #64748b; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stats div { flex: 1; padding: 12px; border-radius: 12px; text-align: center; }
+.stats b { display: block; font-size: 24px; }
+.delete { background: #dc2626; }
+.Applied { background: #dbeafe; }
+.Shortlisted { background: #ede9fe; }
+.Interview { background: #fef3c7; }
+.Offered { background: #dcfce7; }
+.Rejected { background: #fee2e2; }
