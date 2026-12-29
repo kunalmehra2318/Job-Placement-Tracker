@@ -1,3 +1,4 @@
+import Dashboard from './Dashboard';
 import { useEffect, useState } from 'react';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
@@ -74,6 +75,23 @@ export default function App() {
 
   async function remove(id) {
     if (await request(`/applications/${id}`, 'DELETE')) load();
+  }
+
+    if (token) {
+    return (
+      <>
+        {error && <p style={{ position: 'fixed', top: 10, right: 70, zIndex: 10, color: '#dc2626' }}>{error}</p>}
+        <Dashboard
+          applications={items}
+          onAdd={async (form) => {
+            if (await request('/applications', 'POST', form)) load();
+          }}
+          onStatusChange={changeStatus}
+          onDelete={remove}
+          onLogout={logout}
+        />
+      </>
+    );
   }
 
   const brand = (
